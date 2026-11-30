@@ -48,6 +48,9 @@ for i, H in enumerate(altitudes):
     # Convert altitude in meters to Flight Level (1 FL = 100 ft; 1 m = 3.28084 ft)
     fl = round((H * 3.28084) / 100)
     fl_label = f"FL{fl}"  # Produces FL0 for 0 m and FL350 for 10668 m
+    if fl==0:
+        fl_label="SL"
+    
 
     # Altitude-dependent V_D (EAS)
     if H == 0:

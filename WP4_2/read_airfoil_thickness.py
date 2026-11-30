@@ -1,8 +1,13 @@
+from pathlib import Path
+
 import numpy as np
 from scipy.interpolate import interp1d
 
+# airfoil file lives in the repo root; resolve it relative to this file so it works from any cwd
+AIRFOIL_FILE = Path(__file__).resolve().parent.parent / "NASA SC(2)-0612 AIRFOIL.dat"
+
 def get_airfoil_thickness(target_xc):
-    filepath="NASA SC(2)-0612 AIRFOIL.dat"
+    filepath=AIRFOIL_FILE
     #load data, skip header, handle whitespace
     
     data = np.genfromtxt(filepath, skip_header=1)

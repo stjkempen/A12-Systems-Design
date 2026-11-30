@@ -116,13 +116,14 @@ def plotLoads(rho=RHO, V=V_INF, c_root=c_root, c_tip=c_tip, b=b, n_point=n_of_sp
 
     
     #adding point loads to the force distributions
-    engine_index = parameters.engine_spanwise_pos * n_of_spanwise_pos
-    N_vals[int(engine_index)] -= w_engine * 9.81 * n / ystep
-    M_vals[int(engine_index)] += torque_engine /ystep
+    dy = y[1] - y[0]
+    engine_index = round(parameters.engine_spanwise_pos * (n_point - 1))
+    N_vals[engine_index] -= w_engine * gravity * n / dy
+    M_vals[engine_index] += torque_engine / dy
 
     #internal loads (positive up / nose up), integrated from the free tip to the root
     shear   = integrateFromTip(y, N_vals)      # S(y) [N]
-    bending = integrateFromTip(y, shear)       # M_b(y) [Nm]
+    bending = -integrateFromTip(y, shear)       # M_b(y) [Nm]
     torque  = integrateFromTip(y, M_vals)      # T(y) [Nm] (from aerodynamic moment only)
 
 
@@ -158,7 +159,7 @@ def plotLoads(rho=RHO, V=V_INF, c_root=c_root, c_tip=c_tip, b=b, n_point=n_of_sp
 
 
 if __name__ == "__main__":
-    plotLoads(1.0)
+    plotLoads(n=1.0)
 
 
 

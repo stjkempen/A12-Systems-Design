@@ -168,7 +168,7 @@ def run(n_points):
     loads = build_loads(y)
     z_up, z_lo = read_airfoil(file_airfoil)
     props = np.array([box_properties(yi, z_up, z_lo) for yi in y])
-    result = solve_deflection_rk4(y, loads["moment"], loads["torque"], props[:, 0], props[:, 1], e_mod, g_mod)
+    result = solve_deflection_rk4(y, loads["moment"], loads["torque"], props[:, 0], props[:, 1])  # E, G come from parameters.py
     return y, loads, props, result
 
 

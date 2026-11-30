@@ -21,7 +21,9 @@ _,Ix, Iy=moments_from_elements(*elements)
 J_t=torsion_constant(y,pos_frontspar=pos_frontspar,pos_rearspar=pos_rearspar,thickness=thickness)
 
 # - ODE solver -
-results=deflection(y, bending,torque,Ix,J_t)
+# the solver uses v'' = -M/(EI), i.e. upward lift must give a negative moment;
+# plotLoads returns bending positive for upward lift, so flip the sign here
+results=deflection(y, -bending,torque,Ix,J_t)
 plot_deflection(results)
 
 

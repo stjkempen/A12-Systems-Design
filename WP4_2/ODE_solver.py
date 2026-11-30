@@ -96,9 +96,9 @@ def deflection(y,M, T,Ix,J):
     res = solve_deflection_rk4(y_grid=y, m_grid=M, t_grid=T, ixx_grid=Ix, j_grid=J)
 
     v_limit =  0.15*b
-    phi_limit = 10 
-    v_ok = res["v_tip"] <= v_limit
-    phi_ok = res["phi_tip"] <= phi_limit
+    phi_limit = 10  # deg
+    v_ok = abs(res["v_tip"]) <= v_limit
+    phi_ok = abs(np.degrees(res["phi_tip"])) <= phi_limit
 
     print("tip deflection:", round(res["v_tip"], 3), "m, limit:", round(v_limit, 3), "m, OK:", v_ok)
     print("tip twist:", round(np.degrees(res["phi_tip"]), 2), "deg, limit:", phi_limit, "deg, OK:", phi_ok)

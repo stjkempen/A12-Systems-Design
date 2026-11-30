@@ -122,7 +122,7 @@ def plotLoads(rho=RHO, V=V_INF, c_root=c_root, c_tip=c_tip, b=b, n_point=n_of_sp
 
     #internal loads (positive up / nose up), integrated from the free tip to the root
     shear   = integrateFromTip(y, N_vals)      # S(y) [N]
-    bending = integrateFromTip(y, shear)       # M_b(y) [Nm]
+    bending = -integrateFromTip(y, shear)       # M_b(y) [Nm]
     torque  = integrateFromTip(y, M_vals)      # T(y) [Nm] (from aerodynamic moment only)
 
 

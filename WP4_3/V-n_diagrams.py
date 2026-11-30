@@ -14,35 +14,17 @@ from parameters import *
 
 
 def rho(H):
-    if H==0:
-        rho=1.225
-    else:
-        rho=0.3796
-    return rho
-SIGMA=rho(altitudes[1])/rho(altitudes[0]) #-------conversion to EAS
-
+    return 1.225 if H == 0 else 0.3796
 
 def a(H):
-    GAMMA_AIR=1.4
-    R=287
-    T_SURF=288.15 #K
-    T_CR=218.81
-    if H==altitudes[0]:
-        M=math.sqrt(GAMMA_AIR*R*T_SURF)
-        return M
-    else:
-        M=math.sqrt(GAMMA_AIR*R*T_CR)
-        return M
+    GAMMA_AIR = 1.4
+    R = 287.0
+    T = 288.15 if H == 0 else 218.81
+    return math.sqrt(GAMMA_AIR * R * T)
 
-V_CR = 0.77*a(H) # taken as a constant 
 
 
 #Masses
-MPW=9320 #kg,     MAXIMUM PAYLOAD 
-MASS_1=10357 #kg,  OEM
-MASS_2=MASS_1+MPW+(MTOW-MASS_1-MPW)  #OEM + MPW + MAX FUEL
-MASS_3=MASS_1+MPW  #OEM + MPW
-
 MASSES_LIST = sorted([MASS_1, MASS_2, MASS_3])
 
 
@@ -59,16 +41,16 @@ fig, axes = plt.subplots(len(altitudes), len(MASSES_LIST), figsize=(16, 9),
                          sharex=True, sharey=True)
 
 for i, H in enumerate(altitudes):
+    sigma = rho(H) / rho(0)  # 1.0 at sea level, 0.3796/1.225 at cruise
 
     """mass-independent velocities"""
-
-    if H==0:
-        V_CR=round(0.77*a(H),2)
-        V_D=round(1.25*V_CR,2)
+    if H == 0:
+        V_CR = round(M_C * a(H), 2)          # 0.77 * 340.29 = 262.03 m/s EAS
+        V_D = round(1.25 * V_CR, 2)          # 327.53 m/s EAS
     else:
-        V_CR=round(0.77*a(H)*math.sqrt(SIGMA),2)
-        M_D=M_C+0.05
-        V_D=round(a(H)*M_D*math.sqrt(SIGMA),2)
+        V_CR = round(M_C * a(H) * math.sqrt(sigma), 2)  # 0.77 * 296.54 * sqrt(0.3099) = 127.08 m/s EAS
+        M_D = M_C + 0.05
+        V_D = round(M_D * a(H) * math.sqrt(sigma), 2)  # 0.82 * 296.54 * sqrt(0.3099) = 135.33 m/s EAS
 
     """Mass-dependent velocities"""
     
@@ -106,7 +88,7 @@ for i, H in enumerate(altitudes):
         ax.plot(clean_v, clean_n, "b-", lw=2, label="Clean")
         ax.plot(flap_v, flap_n, "r--", lw=1.5, label="Flaps extended")
 
-        # vertical reference lines (no text, the point labels carry the names)
+        # vertical reference lines (no text, the point labels carry the names)g
         for v, col in [(V_A, "gray"), (V_CR, "gray"), (V_D, "gray"), (V_F, "red")]:
             ax.axvline(v, color=col, ls=":", lw=0.8)
         ax.text(V_F, N_MAX_FLAPS + 0.1, "$V_F$", ha="left", color="red", fontsize=8)

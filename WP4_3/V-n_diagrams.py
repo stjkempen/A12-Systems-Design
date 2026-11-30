@@ -37,8 +37,9 @@ MASSES_LIST = sorted([MASS_1, MASS_2, MASS_3])
 CL_MAX_NEG = -1.0   
 N_NEG = -1.0        
 
+# 1. Change sharex=True to sharex="row" so cruise and sea-level rows scale independently
 fig, axes = plt.subplots(len(altitudes), len(MASSES_LIST), figsize=(16, 9),
-                         sharex=True, sharey=True)
+                         sharex="row", sharey=True)
 
 for i, H in enumerate(altitudes):
     sigma = rho(H) / rho(0)  # 1.0 at sea level, 0.3796/1.225 at cruise
@@ -110,15 +111,15 @@ for i, H in enumerate(altitudes):
         ax.set_title(f"m = {mass:.0f} kg, h = {H} m", fontsize=10)
         ax.set_xlabel("$V_{EAS}$ [m/s]", fontsize=9)
         ax.set_ylabel("$n$ [-]", fontsize=9)
+
+        # Fit x-axis tightly to each row's V_D with 12% breathing room for right-side labels
+        ax.set_xlim(0, V_D * 1.12)
         ax.set_ylim(N_NEG - 0.9, N_MAX + 0.9)
 
-        # show tick values on every panel (sharex/sharey hides them by default)
+        # Show tick values on every panel
         ax.tick_params(labelbottom=True, labelleft=True, labelsize=8)
-        ax.locator_params(axis="x", nbins=6)
         ax.locator_params(axis="y", nbins=7)
         ax.grid(alpha=0.3)
-        if i == 0 and j == 0:
-            ax.legend(loc="lower right", fontsize=8)
 
 
 

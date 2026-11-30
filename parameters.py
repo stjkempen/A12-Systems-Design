@@ -23,11 +23,11 @@ Thrust_current = 68000 #N change corresponding to flight conditions you want to 
 wing_weight = 1503 #kg
 fuel_weight_max = 2646.28 #kg
 W_engine = 830 #kg
-MTOW = 20812 #kg
+MTOW = 20182 #kg
 OEM = 10357 #kg
 MPW=9320 #kg,     MAXIMUM PAYLOAD 
 MASS_1=10357 #kg,  OEM
-MASS_2=MASS_1+MPW+(MTOW-MASS_1-MPW)  #OEM + MPW + MAX FUEL
+MASS_2=MTOW  #kg   OEM + MPW + MAX FUEL
 MASS_3=MASS_1+MPW  #OEM + MPW
 #--- material properties AL2024-T81 ---
 E=72.4e9 #pa
@@ -48,9 +48,6 @@ CL_CR=0.341
 CL_CLEAN=1.8
 
 altitudes=[0,10668]
-
-"""HEIGHT SELECTION"""
-H=altitudes[0] #m   default altitude is surface
 
 
 T_SURF=288.15 #K

@@ -75,8 +75,9 @@ def solve_deflection_rk4(y_grid, m_grid, t_grid, ixx_grid, j_grid):
 def verify():
     # 1) uniform load + constant torque, constant ixx and j (hand calculation)
     # 2) grid convergence: tip values must not change when the grid is refined
-    length = 15.0
-    w = 10000.0
+    from parameters import MTOW
+    length = b
+    w = MTOW
     t0 = 5000.0
     ixx_val = 1e-3
     j_val = 2e-3
@@ -98,36 +99,35 @@ def verify():
                  abs(result["v_tip"] - v_exact) / v_exact,
                  abs(result["phi_tip"] - phi_exact) / phi_exact))
 
-def deflection(y,M, T,Ix,J):
+def deflection(y,M, T,Ix,J,verbal=True):
     res = solve_deflection_rk4(y_grid=y, m_grid=M, t_grid=T, ixx_grid=Ix, j_grid=J)
 
     v_limit =  0.15*b
     phi_limit = 10 
     v_ok = res["v_tip"] <= v_limit
     phi_ok = res["phi_tip"] <= phi_limit
-
-    print("tip deflection:", round(res["v_tip"], 3), "m, limit:", round(v_limit, 3), "m, OK:", v_ok)
-    print("tip twist:", round(np.degrees(res["phi_tip"]), 2), "deg, limit:", phi_limit, "deg, OK:", phi_ok)
+    if verbal:
+        print("tip deflection:", round(res["v_tip"], 3), "m, limit:", round(v_limit, 3), "m, OK:", v_ok)
+        print("tip twist:", round(np.degrees(res["phi_tip"]), 2), "deg, limit:", phi_limit, "deg, OK:", phi_ok)
 
     return res
 
-def plot_deflection(res):
-    plt.figure()
-    plt.plot(res["y"], res["v"])
-    plt.xlabel("y [m]")
-    plt.ylabel("v [m]")
-    plt.title("Bending Deflection")
-    plt.grid(True)
+def plot_deflection(res,type,label):
+    if type == "bending":
+        plt.plot(res["y"], res["v"],label=label)
+        plt.xlabel("y [m]")
+        plt.ylabel("v [m]")
+        plt.title("Bending Deflection")
+        plt.grid(True)
+    elif type == "twist":
+        plt.plot(res["y"], np.degrees(res["phi"]),label=label)
+        plt.xlabel("y [m]")
+        plt.ylabel("phi [deg]")
+        plt.title("Twist")
+        plt.grid(True)
+    else :
+        raise TypeError(f"got unknown force type: {type}")
 
-    plt.figure()
-    plt.plot(res["y"], np.degrees(res["phi"]))
-    plt.xlabel("y [m]")
-    plt.ylabel("phi [deg]")
-    plt.title("Twist")
-    plt.grid(True)
-
-    plt.tight_layout()
-    plt.show()
 
 
 

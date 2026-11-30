@@ -13,7 +13,7 @@ b=22.25 #m
 taper=0.316 
 wing_surface = 46.6844 #m^2
 
-n = 1.0 #loading factor
+
 
 engine_spanwise_pos = 0.35 # 35% of semi wing span
 engine_torsion_moment_arm =0.622    #m, correct later, I have no idea just wrote something here
@@ -25,6 +25,7 @@ fuel_weight_max = 2646.28 #kg
 W_engine = 830 #kg
 MTOW = 20733 #kg
 #--- material properties AL2024-T81 ---
+Density_AL=2780 #kg/m^3
 E=72.4e9 #pa
 G=28e9 #pa
 
@@ -32,7 +33,7 @@ G=28e9 #pa
 RHO    = 1.225   # air density [kg/m^3]
 GAMMA_AIR=1.4 #specific heat air air
 R=287 #unviersal gas constnat
-V_INF  = 70.0    # airspeed [m/s]
+V_INF  = 72.0    # airspeed [m/s]
 gravity = 9.81  # gravitational acceleration [m/s^2]
 
 # --- V-n param ---
@@ -61,3 +62,5 @@ V_S1=0
 # -----------------------------------------------------------------------
 # accuracy param:
 n_of_spanwise_pos = 5001
+
+n = N_MAX #loading factor

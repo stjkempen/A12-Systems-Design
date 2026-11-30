@@ -1,167 +1,182 @@
-"""Sweep front and rear spar position and plot the trade-offs.
+"""Lightest wing box that meets the deflection and twist limits.
 
-Put this next to your main file and run it from the same folder.
+Optimises spar positions, stringer count, stringer area and wall thickness.
+Needs spar_sweep.py in the same folder; limits are taken from there.
 """
+
+import itertools
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-from WP4_1.loading_calc import plotLoads
-from WP4_2.root_interface import trap_elements, skin_stringers, moments_from_elements, torsion_constant
-from WP4_2.ODE_solver import deflection
-from parameters import thickness
+import spar_sweep as sw
 
-# ---------------- SETTINGS: CHECK THESE ----------------
-FRONT = np.linspace(0.10, 0.30, 21)   # front spar position, x/c
-REAR = np.linspace(0.55, 0.75, 21)    # rear spar position, x/c
-N_TOP, N_BOTTOM, A_STR_ROOT = 5, 4, 450e-6
-DENSITY = 2700.0                      # kg/m^3
-TWIST_KEY = "phi"                   # key of the twist array in deflection() output
-TWIST_IN_RADIANS = True
-MAX_DEFL_FRACTION = 0.15              # allowed tip deflection / full span
-MAX_TWIST_DEG = 10.0                  # allowed twist
-# -------------------------------------------------------
+# ------------- BOUNDS: SET FROM YOUR DESIGN RULES -------------
+CHOICES = {
+    "front":    np.round(np.arange(0.20, 0.401, 0.005), 3),   # x/c
+    "rear":     np.round(np.arange(0.45, 0.751, 0.005), 3),   # x/c
+    "n_top":    np.arange(3, 11),
+    "n_bottom": np.arange(3, 11),
+    "a_str":    np.arange(150, 901, 50) * 1e-6,               # root stringer area, m^2
+}
+T_VALUES = np.round(np.arange(1, 12.01, 0.1), 1) * 1e-3     # wall thickness, m
+# --------------------------------------------------------------
 
-
-def evaluate(y, bending, torque, front, rear):
-    """Run one spar configuration."""
-    elements = (trap_elements(y, pos_frontspar=front, pos_rearspar=rear, thickness=thickness)
-                + skin_stringers(y, pos_frontspar=front, pos_rearspar=rear,
-                                 n_top=N_TOP, n_bottom=N_BOTTOM, A_str_root=A_STR_ROOT))
-    _, Ix, _ = moments_from_elements(*elements)
-    J = torsion_constant(y, pos_frontspar=front, pos_rearspar=rear, thickness=thickness)
-    res = deflection(y, bending, torque, Ix, J)
-
-    if TWIST_KEY not in res:
-        raise KeyError(f"Set TWIST_KEY to one of: {list(res.keys())}")
-
-    v = np.asarray(res["v"])
-    twist = np.asarray(res[TWIST_KEY])
-    if TWIST_IN_RADIANS:
-        twist = np.degrees(twist)
-
-    # mass of one half wing (elements in the list only, so no ribs)
-    area = sum(np.broadcast_to(e["area"], y.shape) for e in elements)
-    mass = DENSITY * abs(np.trapezoid(area, y) if hasattr(np, "trapezoid") else np.trapz(area, y))
-
-    return {"y": np.asarray(res["y"]), "v": v, "twist": twist,
-            "defl_max": np.max(np.abs(v)), "twist_max": np.max(np.abs(twist)), "mass": mass}
+NAMES = list(CHOICES)
+SIZES = [len(CHOICES[n]) for n in NAMES]
 
 
-def pareto_mask(points):
-    """True where no other design is at least as good in everything and better in something."""
-    return np.array([not np.any(np.all(points <= p, axis=1) & np.any(points < p, axis=1))
-                     for p in points])
+class Problem:
+    def __init__(self):
+        y, _, self.bending, self.torque = sw.plotLoads()
+        plt.close("all")
+        self.y = np.asarray(y)
+        self.defl_lim = sw.MAX_DEFL_FRACTION * 2 * self.y.max()
+        self.runs, self.best_t = {}, {}
+
+    def run(self, index, it):
+        """Evaluate design `index` (one position per variable) at thickness number `it`."""
+        key = (*index, it)
+        if key not in self.runs:
+            d = {n: CHOICES[n][i] for n, i in zip(NAMES, index)}
+            sw.N_TOP, sw.N_BOTTOM = int(d["n_top"]), int(d["n_bottom"])
+            sw.A_STR_ROOT, sw.thickness = float(d["a_str"]), float(T_VALUES[it])
+            r = sw.evaluate(self.y, self.bending, self.torque, float(d["front"]), float(d["rear"]))
+            r["util"] = max(r["defl_max"] / self.defl_lim, r["twist_max"] / sw.MAX_TWIST_DEG)
+            self.runs[key] = r
+        return self.runs[key]
+
+    def thinnest(self, index):
+        """Bisect for the thinnest allowed wall (stiffness rises with thickness).
+
+        Returns (score, thickness number). Lower score is better: any allowed
+        design beats any design that breaks a limit.
+        """
+        if index not in self.best_t:
+            lo, hi = 0, len(T_VALUES) - 1
+            if self.run(index, hi)["util"] > 1:
+                self.best_t[index] = ((1, self.run(index, hi)["util"]), hi)
+            else:
+                while lo < hi:
+                    mid = (lo + hi) // 2
+                    if self.run(index, mid)["util"] <= 1:
+                        hi = mid
+                    else:
+                        lo = mid + 1
+                self.best_t[index] = ((0, self.run(index, hi)["mass"]), hi)
+        return self.best_t[index]
+
+    def search(self, start):
+        """Pattern search: change one or two variables at a time while it helps."""
+        current = start
+        for step in (8, 4, 2, 1):
+            improved = True
+            while improved:
+                improved = False
+                moves = []
+                for k in (1, 2):
+                    for which in itertools.combinations(range(len(NAMES)), k):
+                        for signs in itertools.product((-step, step), repeat=k):
+                            new = list(current)
+                            for w, s in zip(which, signs):
+                                new[w] = int(np.clip(new[w] + s, 0, SIZES[w] - 1))
+                            moves.append(tuple(new))
+                candidate = min(moves, key=lambda m: self.thinnest(m)[0])
+                if self.thinnest(candidate)[0] < self.thinnest(current)[0]:
+                    current, improved = candidate, True
+        return current
 
 
 def main():
-    y, _, bending, torque = plotLoads()
-    y = np.asarray(y)
-    plt.close("all")
+    sw.verify()
+    problem = Problem()
 
-    # all grids are indexed [rear, front]
-    runs = [[evaluate(y, bending, torque, f, r) for f in FRONT] for r in REAR]
-    grid = lambda key: np.array([[run[key] for run in row] for row in runs])
-    defl, twist, mass = grid("defl_max"), grid("twist_max"), grid("mass")
+    # check that thickness really reaches your functions
+    mid = tuple(s // 2 for s in SIZES)
+    thin, thick = problem.run(mid, 0), problem.run(mid, len(T_VALUES) - 1)
+    if np.isclose(thin["mass"], thick["mass"]) or np.isclose(thin["twist_max"], thick["twist_max"]):
+        raise RuntimeError("Changing thickness has no effect on mass or twist: check that "
+                           "trap_elements and torsion_constant use their thickness argument.")
 
-    defl_lim = MAX_DEFL_FRACTION * 2 * np.max(y)
-    util = np.maximum(defl / defl_lim, twist / MAX_TWIST_DEG)  # <= 1 means allowed
-    feasible = util <= 1
+    # several starting points, to avoid ending in a local optimum
+    rng = np.random.default_rng(0)
+    starts = [mid] + [tuple(int(rng.integers(s)) for s in SIZES) for _ in range(1)]
+    results = []
+    for number, start in enumerate(starts, 1):
+        results.append(problem.search(start))
+        score, _ = problem.thinnest(results[-1])
+        print(f"start {number}/{len(starts)}: " +
+              (f"{score[1]:.1f} kg" if score[0] == 0 else "no allowed design"))
 
-    F, R = np.meshgrid(FRONT, REAR)
-    if feasible.any():
-        best = np.unravel_index(np.argmin(np.where(feasible, mass, np.inf)), mass.shape)
-        best_label = "lightest feasible"
-    else:
-        best = np.unravel_index(np.argmin(util), util.shape)
-        best_label = "least over limit (none feasible)"
+    best = min(results, key=lambda r: problem.thinnest(r)[0])
+    score, it = problem.thinnest(best)
+    if score[0]:
+        raise RuntimeError("No design meets the limits. Widen the bounds or check the limits.")
+    run = problem.run(best, it)
+    values = {n: CHOICES[n][i] for n, i in zip(NAMES, best)}
 
-    # ---- Figure 1: design maps ----
-    fig, axes = plt.subplots(2, 2, figsize=(12, 9), sharex=True, sharey=True,
-                             constrained_layout=True)
-    maps = [(defl, "Max deflection [m]"), (twist, "Max twist [deg]"),
-            (mass, "Half-wing mass [kg]"), (util, "Worst limit usage [-] (<1 is OK)")]
-    for ax, (data, title) in zip(axes.flat, maps):
-        cf = ax.contourf(F, R, data, levels=20, cmap="viridis_r")
-        fig.colorbar(cf, ax=ax)
-        for values, limit, color in [(defl, defl_lim, "red"), (twist, MAX_TWIST_DEG, "black")]:
-            if values.min() < limit < values.max():
-                ax.contour(F, R, values, levels=[limit], colors=color, linewidths=2)
-        ax.plot(F[best], R[best], "*", ms=16, mfc="white", mec="black", clip_on=False, zorder=5)
-        ax.set_title(title)
-    for ax in axes[1]:
-        ax.set_xlabel("front spar x/c")
-    for ax in axes[:, 0]:
-        ax.set_ylabel("rear spar x/c")
-    fig.suptitle(f"Star = {best_label}. Red line = deflection limit, black = twist limit")
+    print("\n----- OPTIMUM -----")
+    print(f"front spar      {values['front']:.3f} x/c")
+    print(f"rear spar       {values['rear']:.3f} x/c")
+    print(f"N_TOP           {values['n_top']}")
+    print(f"N_BOTTOM        {values['n_bottom']}")
+    print(f"A_STR_ROOT      {values['a_str'] * 1e6:.0f}e-6 m^2")
+    print(f"thickness       {T_VALUES[it] * 1e3:.1f} mm")
+    print(f"deflection      {run['defl_max']:.3f} m  (limit {problem.defl_lim:.3f})")
+    print(f"twist           {run['twist_max']:.2f} deg (limit {sw.MAX_TWIST_DEG})")
+    print(f"half-wing mass  {run['mass']:.1f} kg")
+    for name, i, size in zip(NAMES, best, SIZES):
+        if i in (0, size - 1):
+            print(f"NOTE: {name} is at the end of its allowed range")
+    if it == 0:
+        print("NOTE: thickness is at its minimum")
 
-    # ---- Figure 2: line cuts, to see sensitivity ----
-    fig, axes = plt.subplots(3, 2, figsize=(12, 10), sharex="col", sharey="row",
-                             constrained_layout=True)
-    picks_r = np.linspace(0, len(REAR) - 1, 5).astype(int)
-    picks_f = np.linspace(0, len(FRONT) - 1, 5).astype(int)
-    rows = [(defl, "max deflection [m]", defl_lim), (twist, "max twist [deg]", MAX_TWIST_DEG),
-            (mass, "mass [kg]", None)]
-    for row, (data, label, limit) in enumerate(rows):
-        for i in picks_r:
-            axes[row, 0].plot(FRONT, data[i, :], label=f"rear {REAR[i]:.2f}")
-        for j in picks_f:
-            axes[row, 1].plot(REAR, data[:, j], label=f"front {FRONT[j]:.2f}")
-        axes[row, 0].set_ylabel(label)
-        for ax in axes[row]:
-            ax.grid(alpha=0.3)
-            if limit is not None and limit < 1.5 * data.max():
-                ax.axhline(limit, color="red", ls="--")
-    axes[0, 0].legend()
-    axes[0, 1].legend()
-    axes[2, 0].set_xlabel("front spar x/c")
-    axes[2, 1].set_xlabel("rear spar x/c")
+    # ---- mass and required thickness when one variable is moved off the optimum ----
+    fig, axes = plt.subplots(2, 3, figsize=(14, 8), constrained_layout=True)
+    labels = ["front spar x/c", "rear spar x/c", "stringers top", "stringers bottom",
+              "root stringer area [mm^2]"]
+    for k, (ax, name, label) in enumerate(zip(axes.flat, NAMES, labels)):
+        x = CHOICES[name] * (1e6 if name == "a_str" else 1)
+        mass, t_req = [], []
+        for i in range(SIZES[k]):
+            s, j = problem.thinnest(best[:k] + (i,) + best[k + 1:])
+            mass.append(s[1] if s[0] == 0 else np.nan)
+            t_req.append(T_VALUES[j] * 1e3 if s[0] == 0 else np.nan)
+        ax.plot(x, mass, ".-")
+        ax.plot(x[best[k]], run["mass"], "r*", ms=15)
+        twin = ax.twinx()
+        twin.step(x, t_req, where="mid", color="grey", alpha=0.6)
+        twin.set_ylabel("required thickness [mm]", color="grey")
+        ax.set_xlabel(label)
+        ax.set_ylabel("mass [kg]", color="C0")
 
-    # ---- Figure 3: trade-off and Pareto front ----
-    points = np.column_stack([mass.ravel(), defl.ravel(), twist.ravel()])
-    front_mask = pareto_mask(points)
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
-    for ax, values, label, limit in [(axes[0], defl, "max deflection [m]", defl_lim),
-                                     (axes[1], twist, "max twist [deg]", MAX_TWIST_DEG)]:
-        ax.scatter(mass.ravel(), values.ravel(), s=12, c="lightgrey", label="all designs")
-        sc = ax.scatter(mass.ravel()[front_mask], values.ravel()[front_mask], s=25,
-                        c=F.ravel()[front_mask], label="Pareto (mass, deflection, twist)")
-        ax.plot(mass[best], values[best], "r*", ms=16, label=best_label)
-        if limit < 1.5 * values.max():
-            ax.axhline(limit, color="red", ls="--")
-        ax.set_xlabel("half-wing mass [kg]")
-        ax.set_ylabel(label)
-        ax.grid(alpha=0.3)
-    axes[0].legend()
-    fig.colorbar(sc, ax=axes, label="front spar x/c of Pareto points")
+    # last panel: effect of the wall thickness itself
+    ax = axes.flat[5]
+    t_mm = T_VALUES * 1e3
+    runs = [problem.run(best, j) for j in range(len(T_VALUES))]
+    ax.plot(t_mm, [r["defl_max"] / problem.defl_lim for r in runs], label="deflection / limit")
+    ax.plot(t_mm, [r["twist_max"] / sw.MAX_TWIST_DEG for r in runs], label="twist / limit")
+    ax.axhline(1, color="red", ls="--")
+    ax.axvline(t_mm[it], color="red", alpha=0.4, label=f"optimum {t_mm[it]:.1f} mm")
+    ax.set_xlabel("wall thickness [mm]")
+    ax.set_ylabel("limit usage [-]")
+    ax.set_ylim(0, 2)
+    ax.legend()
+    fig.suptitle("Star = optimum. Each panel varies one variable; thickness is re-optimised")
 
-    # ---- Figure 4: spanwise shape of the chosen design vs the corners ----
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), constrained_layout=True)
-    chosen = [(best, best_label), ((0, 0), "front min, rear min"),
-              ((len(REAR) - 1, 0), "widest box"), ((0, len(FRONT) - 1), "narrowest box")]
-    for (i, j), name in chosen:
-        run = runs[i][j]
-        label = f"{name} ({FRONT[j]:.2f}, {REAR[i]:.2f})"
-        axes[0].plot(run["y"], run["v"], label=label)
-        axes[1].plot(run["y"], run["twist"], label=label)
-    for ax, label in zip(axes, ["deflection [m]", "twist [deg]"]):
-        ax.set_xlabel("spanwise position y [m]")
-        ax.set_ylabel(label)
-        ax.grid(alpha=0.3)
-    axes[0].legend()
-
-    # ---- Summary ----
-    print(f"Deflection limit: {defl_lim:.3f} m, twist limit: {MAX_TWIST_DEG} deg")
-    print(f"Feasible designs: {feasible.sum()} of {feasible.size}")
-    for name, idx in [(best_label, best),
-                      ("min deflection", np.unravel_index(np.argmin(defl), defl.shape)),
-                      ("min twist", np.unravel_index(np.argmin(twist), twist.shape)),
-                      ("min mass", np.unravel_index(np.argmin(mass), mass.shape))]:
-        edge = F[idx] in (FRONT[0], FRONT[-1]) or R[idx] in (REAR[0], REAR[-1])
-        print(f"{name:34s} front {F[idx]:.3f}  rear {R[idx]:.3f}  v {defl[idx]:.3f} m  "
-              f"twist {twist[idx]:.2f} deg  mass {mass[idx]:.1f} kg"
-              + ("  [on edge of sweep]" if edge else ""))
-
+    # ---- spar maps from spar_sweep.py, at the optimised stringers and thickness ----
+    sw.N_TOP, sw.N_BOTTOM = int(values["n_top"]), int(values["n_bottom"])
+    sw.A_STR_ROOT, sw.thickness = float(values["a_str"]), float(T_VALUES[it])
+    sw.FRONT = np.union1d(sw.FRONT.round(3), values["front"])
+    sw.REAR = np.union1d(sw.REAR.round(3), values["rear"])
+    keep = plt.show
+    plt.show = lambda *a, **k: None       # collect all figures, show them together
+    real_close = plt.close
+    plt.close = lambda *a, **k: None      # keep the sensitivity figure open
+    try:
+        sw.main()
+    finally:
+        plt.show, plt.close = keep, real_close
     plt.show()
 
 

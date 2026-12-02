@@ -7,7 +7,7 @@ from parameters import thickness as t
 from parameters import *
 
 # --- section related to WP4.1 ---
-y, shear, bending, torque = plotLoads()
+y, shear, bending, torque = plotLoads() #hard-coded parameter n, check what value of n you guys want
 
 # --- section related to WP4.2 ---
 
@@ -23,7 +23,7 @@ J_t=torsion_constant(y,pos_frontspar=pos_frontspar,pos_rearspar=pos_rearspar,thi
 # - ODE solver -
 # the solver uses v'' = -M/(EI), i.e. upward lift must give a negative moment;
 # plotLoads returns bending positive for upward lift, so flip the sign here
-results=deflection(y, -bending,torque,Ix,J_t)
+results=deflection(y, bending,torque,Ix,J_t)
 plot_deflection(results)
 
 

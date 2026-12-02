@@ -12,7 +12,7 @@ c_tip=1.01 #m
 b=22.25 #m
 taper=0.316 
 wing_surface = 46.6844 #m^2
-
+wing_sweep = 24 #deg
 n = 1.0 #loading factor
 
 engine_spanwise_pos = 0.35 # 35% of semi wing span

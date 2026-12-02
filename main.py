@@ -2,12 +2,17 @@
 
 from WP4_1.loading_calc import plotLoads
 from WP4_2.root_interface import trap_elements, skin_stringers,moments_from_elements, torsion_constant
-from WP4_2.ODE_solver import deflection, plot_deflection
+from WP4_2.ODE_solver import deflection, plot_deflection, verify
 from parameters import thickness as t
 from parameters import *
 
+# from vn diagram, i think this is most critical load case and thus leading in design?
+#sea level
+V_d=159
+n=2.54
+
 # --- section related to WP4.1 ---
-y, shear, bending, torque = plotLoads() #hard-coded parameter n, check what value of n you guys want
+y, shear, bending, torque = plotLoads(n=n,V=V_d) #hard-coded parameter n, check what value of n you guys want
 
 # --- section related to WP4.2 ---
 

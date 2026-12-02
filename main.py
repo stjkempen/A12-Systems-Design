@@ -11,6 +11,14 @@ from parameters import *
 V_d=159
 n=2.54
 
+#param
+pos_frontspar=0.3
+pos_rearspar=0.7
+t=4e-3
+n_top=0
+n_bottom=0
+A_root=450e-6
+
 # --- section related to WP4.1 ---
 y, shear, bending, torque = plotLoads(n=n,V=V_d) #hard-coded parameter n, check what value of n you guys want
 
@@ -20,7 +28,7 @@ y, shear, bending, torque = plotLoads(n=n,V=V_d) #hard-coded parameter n, check 
 
 
 trap=trap_elements(y,pos_frontspar=pos_frontspar, pos_rearspar=pos_rearspar,thickness=t)
-string=skin_stringers(y,pos_frontspar=pos_frontspar,pos_rearspar=pos_rearspar,n_top=5,n_bottom=4,A_str_root=450e-6)
+string=skin_stringers(y,pos_frontspar=pos_frontspar,pos_rearspar=pos_rearspar,n_top=n_top,n_bottom=n_bottom,A_str_root=A_root)
 elements=trap+string
 _,Ix, Iy=moments_from_elements(*elements)
 J_t=torsion_constant(y,pos_frontspar=pos_frontspar,pos_rearspar=pos_rearspar,thickness=thickness)

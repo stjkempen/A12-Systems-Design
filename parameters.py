@@ -34,8 +34,9 @@ MASS_3=MASS_1+MPW  #OEM + MPW
 E=72.4e9 #pa
 G=28e9 #pa
 shear_strength= 295e6 #pa
-fatique_factor= 0.3 # -> due to cyclic loading, applied to shear and tensile strength for limit load req
+fatique_factor= 0.3 # -> due to little cyclic loading, applied to shear and tensile strength for limit load req
 tensile_strength_yield= 450e6
+rho_material = 2780  # kg/m^3, AL2024-T81
 
 
 #atmosphere parameters

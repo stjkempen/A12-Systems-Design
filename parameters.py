@@ -29,9 +29,14 @@ MPW=9320 #kg,     MAXIMUM PAYLOAD
 MASS_1=10357 #kg,  OEM
 MASS_2=MTOW  #kg   OEM + MPW + MAX FUEL
 MASS_3=MASS_1+MPW  #OEM + MPW
+
 #--- material properties AL2024-T81 ---
 E=72.4e9 #pa
 G=28e9 #pa
+shear_strength= 295e6 #pa
+fatique_factor= 0.3 # -> due to cyclic loading, applied to shear and tensile strength for limit load req
+tensile_strength_yield= 450e6
+
 
 #atmosphere parameters
 RHO    = 1.225   # air density [kg/m^3]

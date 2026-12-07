@@ -37,7 +37,7 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     t = thickness * c / chord(0)
 
     # --- bending: stress at each extreme fibre, tension and compression separated ---
-    _, Ixx, _ = moments_from_elements(*elements)
+    _, Ixx, _, _ = moments_from_elements(*elements)
     total_area = sum(e["area"] for e in elements)
     cy = sum(e["area"] * e["centroid"][1] for e in elements) / total_area
 

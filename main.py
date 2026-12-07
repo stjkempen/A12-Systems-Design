@@ -14,30 +14,31 @@ n=2.54
 y = np.linspace( 0.0, b / 2.0, n_of_spanwise_pos )
 
 #param
-pos_frontspar=0.45 # fraction of chord from LE
-pos_rearspar=0.6 #fraction of chord from LE
-t=8e-3 # thickness of thin trapezoid in m inputted at the root (this slopes with moving towards the tip)
-n_top= 15 # number of stringer equally space at top 
-n_bottom=15 # number of stringer equally spaced at bottem edge of trapezoid
+pos_frontspar=0.15 # fraction of chord from LE
+pos_rearspar=0.60 #fraction of chord from LE
+t=9e-3 # thickness of thin trapezoid in m inputted at the root (this slopes with moving towards the tip)
+n_top= 11 # number of stringer equally space at top 
+n_bottom=11 # number of stringer equally spaced at bottem edge of trapezoid
 A_root=700e-6 # point area per stringer, the type of string is not relevanant and its local contribution can be ignored
 
 
 """#param
-pos_frontspar=0.3 # fraction of chord from LE
-pos_rearspar=0.7 #fraction of chord from LE
-t=4e-3 # thickness of thin trapezoid in m inputted at the root (this slopes with moving towards the tip)
-n_top=7 # number of stringer equally space at top 
-n_bottom=6 # number of stringer equally spaced at bottem edge of trapezoid
-A_root=450e-6 # point area per stringer, the type of string is not relevanant and its local contribution can be ignored
-"""
+pos_frontspar=0.2 # fraction of chord from LE
+pos_rearspar=0.65 #fraction of chord from LE
+t=7e-3 # thickness of thin trapezoid in m inputted at the root (this slopes with moving towards the tip)
+n_top=10 # number of stringer equally space at top 
+n_bottom=10 # number of stringer equally spaced at bottem edge of trapezoid
+A_root=600e-6 # point area per stringer, the type of string is not relevanant and its local contribution can be ignored
+
 """
 
-pos_frontspar = 0.20   # fraction of chord from LE
+"""pos_frontspar = 0.20   # fraction of chord from LE
 pos_rearspar  = 0.65   # fraction of chord from LE
 t        = 5e-3        # m at root, tapering with chord toward the tip
 n_top    = 10          # stringers, equally spaced
 n_bottom = 10
 A_root   = 450e-6      # m^2 per stringer"""
+
 # --- section related to WP4.1 ---"""
 
 # --- section related to WP4.2 ---

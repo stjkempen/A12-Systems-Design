@@ -54,7 +54,7 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     tau_shear = V / ((h_f + h_r) * t)
     tau = tau_torsion + tau_shear
     tau_max = kv*tau
-    dh=h_r-h_f
+    dh=np.max([h_r , h_f], axis=0)
     ks=tau_max * 12*(1-poisson**2)/(np.pi**2*E*(t/dh)**2)
     # --- allowables ---
     sigma_allow = fatique_factor * tensile_strength_yield

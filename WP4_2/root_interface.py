@@ -118,3 +118,8 @@ def torsion_constant(y, pos_frontspar, pos_rearspar, thickness, rear_offset=0):
     A_m = 0.5*dx*(h_f + h_r)
 
     return 4*A_m**2 / ((h_f + h_r + l_top + l_bot)/thickness)
+
+def centroid_from_elements(*elements): 
+    total_area = sum(e["area"] for e in elements) 
+    centroid = sum( e["area"] * e["centroid"] for e in elements ) / total_area 
+    return centroid

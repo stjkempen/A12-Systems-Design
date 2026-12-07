@@ -11,6 +11,7 @@ from parameters import *
 #sea level
 V_d=159
 n=2.54
+y = np.linspace( 0.0, b / 2.0, n_of_spanwise_pos )
 
 #param
 pos_frontspar=0.45 # fraction of chord from LE
@@ -38,7 +39,6 @@ n_top    = 10          # stringers, equally spaced
 n_bottom = 10
 A_root   = 450e-6      # m^2 per stringer"""
 # --- section related to WP4.1 ---"""
-y, shear, bending, torque = plotLoads(n=n,V=V_d) #hard-coded parameter n, check what value of n you guys want
 
 # --- section related to WP4.2 ---
 

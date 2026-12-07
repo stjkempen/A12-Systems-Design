@@ -26,6 +26,7 @@ def trap_elements(y, pos_frontspar, pos_rearspar, thickness, rear_offset=0):
     off = rear_offset*c
     dx = x_r - x_f
     t = thickness*chord(y)/chord(0)
+    print(t[-1])
 
     def vertical_plate(h):                      # spars
         return t*h**3/12, h*t**3/12             # own I_x, I_y

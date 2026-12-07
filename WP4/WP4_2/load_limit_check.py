@@ -1,12 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from WP4.parameters import (shear_strength, tensile_strength_yield, fatique_factor, S_F)
-from WP4.WP4_2.root_interface import chord, moments_from_elements
-from WP4.WP4_2.read_airfoil_thickness import get_airfoil_thickness
+from parameters import (shear_strength, tensile_strength_yield, fatique_factor, S_F, poisson, E)
+from WP4_2.root_interface import chord, moments_from_elements
+from WP4_2.read_airfoil_thickness import get_airfoil_thickness
 
 try:
-    from WP4.parameters import rho_material      # [kg/m^3], add this to parameters.py
+    from parameters import rho_material      # [kg/m^3], add this to parameters.py
 except ImportError:
     rho_material = 2780.0                    # Al 2024 default
 
@@ -54,7 +54,8 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     tau_shear = V / ((h_f + h_r) * t)
     tau = tau_torsion + tau_shear
     tau_max = kv*tau
-    ks=
+    dh=h_r-h_f
+    ks=tau_max * 12*(1-poisson**2)/(np.pi**2*E*(t/dh)**2)
     # --- allowables ---
     sigma_allow = fatique_factor * tensile_strength_yield
     tau_allow = fatique_factor * shear_strength
@@ -68,7 +69,7 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
         "sigma_allow": sigma_allow, "tau_allow": tau_allow,
         "sigma_max": sigma_t.max(), "tau_max": tau.max(),
         "y_sigma_max": y[np.argmax(sigma_t)], "y_tau_max": y[np.argmax(tau)],
-        "mass_semi": m_semi,
+        "mass_semi": m_semi, "ks":ks,
     }
 
     print("max tensile stress (lower skin): %.1f MPa at y = %.2f m, allowable: %.1f MPa, OK: %s"
@@ -79,6 +80,7 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     print("margin of safety: tensile %.2f, shear %.2f"
           % (sigma_allow / res["sigma_max"] - 1, tau_allow / res["tau_max"] - 1))
     print("wing box mass: %.0f kg per semi-wing, %.0f kg both" % (m_semi, 2 * m_semi))
+    print("max ks found:", float(np.max(ks)))
     return res
 
 
@@ -97,4 +99,11 @@ def plot_stress(res):
     plt.axhline(res["tau_allow"] / 1e6, color="r", ls="--", label="allowable")
     plt.xlabel("y [m]"); plt.ylabel("tau [MPa]"); plt.title("Shear stress")
     plt.legend(); plt.grid(True)
+    plt.show()
+
+    plt.figure()
+    plt.plot(res["y"], res["ks"], label="ks value per spar pos")
+    plt.xlabel("y [m]")
+    plt.ylabel("ks [...]")
+    plt.legend()
     plt.show()

@@ -14,7 +14,7 @@ _trapz = getattr(np, "trapezoid", None) or np.trapz
 
 
 def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
-                 rear_offset=0, use_safety_factor=False):
+                 rear_offset=0, use_safety_factor=False, kv=1):
     """
     y         spanwise stations [m]
     M, T, V   bending moment [Nm], torque [Nm], shear force [N] (M signed: positive = upward lift,
@@ -53,7 +53,8 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     tau_torsion = T / (2 * A_m * t)
     tau_shear = V / ((h_f + h_r) * t)
     tau = tau_torsion + tau_shear
-
+    tau_max = kv*tau
+    ks=
     # --- allowables ---
     sigma_allow = fatique_factor * tensile_strength_yield
     tau_allow = fatique_factor * shear_strength

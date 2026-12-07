@@ -90,7 +90,7 @@ def integrateFromTip(y, f_vals):
 #includes aerodynamic loads and the wing structure + fuel weight (no engine weight yet)
 #n: load factor applied to the weight, fuel_fraction: fraction of max fuel on board
 def plotLoads(rho=RHO, V=V_INF, c_root=c_root, c_tip=c_tip, b=b, n_point=n_of_spanwise_pos,
-              n=1.0, fuel_fraction=1.0, aircraft_mass=parameters.MTOW):
+              n=1.0, fuel_fraction=1.0, aircraft_mass=parameters.MTOW, x_centroid=None):
     Clf, Clf10, Cdf, Cdf10, Cmf, Cmf10, CL0, CL10 = readxflr()
 
     #distributions at the required CL
@@ -112,7 +112,10 @@ def plotLoads(rho=RHO, V=V_INF, c_root=c_root, c_tip=c_tip, b=b, n_point=n_of_sp
     #structure + fuel weight, component normal to the wing box (weight acts downward)
     W_vals = n * cos(radians(alpha)) * weightDist(y, fuel_fraction)
     N_vals = N_aero - W_vals
-    M_vals = M_prime(y)
+    x_quarter_chord = 0.25 * chord( y, c_root, c_tip, b ) 
+    moment_arm = x_centroid - x_quarter_chord 
+    torsion_lift_prime = N_aero * moment_arm
+    M_vals = M_prime(y) + torsion_lift_prime
 
     
     #adding point loads to the force distributions

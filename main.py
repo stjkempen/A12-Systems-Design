@@ -1,7 +1,7 @@
 """"python file with main calculations"""
-
+import numpy as np
 from WP4_1.loading_calc import plotLoads
-from WP4_2.root_interface import trap_elements, skin_stringers,moments_from_elements, torsion_constant
+from WP4_2.root_interface import trap_elements, skin_stringers,moments_from_elements, torsion_constant , centroid_from_elements
 from WP4_2.ODE_solver import deflection, plot_deflection, verify
 from WP4_2.load_limit_check import stress_check, plot_stress
 from parameters import thickness as t
@@ -49,9 +49,13 @@ y, shear, bending, torque = plotLoads(n=n,V=V_d) #hard-coded parameter n, check 
 trap=trap_elements(y,pos_frontspar=pos_frontspar, pos_rearspar=pos_rearspar,thickness=t)
 string=skin_stringers(y,pos_frontspar=pos_frontspar,pos_rearspar=pos_rearspar,n_top=n_top,n_bottom=n_bottom,A_str_root=A_root)
 elements=trap+string
+centroid = centroid_from_elements(*elements) 
+x_centroid = centroid[0] 
+z_centroid = centroid[1]
 _,Ix, Iy=moments_from_elements(*elements)
 J_t=torsion_constant(y,pos_frontspar=pos_frontspar,pos_rearspar=pos_rearspar,thickness=t)
 
+y_loads, shear, bending, torque = plotLoads( n=n, V=V_d ,x_centroid=x_centroid)
 # - ODE solver -
 # the solver uses v'' = -M/(EI), i.e. upward lift must give a negative moment;
 # plotLoads returns bending positive for upward lift, so flip the sign here

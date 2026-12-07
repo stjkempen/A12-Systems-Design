@@ -91,17 +91,17 @@ def skin_stringers(y, pos_frontspar, pos_rearspar, n_top,n_bottom, A_str_root, r
     
     return elements
 
-
 def moments_from_elements(*elements):
     total_area = sum(e["area"] for e in elements)
-    centroid = sum(e["area"]*e["centroid"] for e in elements) / total_area
-    Ix = Iy = 0
+    centroid = sum(e["area"] * e["centroid"] for e in elements) / total_area
+    Ix = Iy = Ixy = 0
     for e in elements:
         d = e["centroid"] - centroid
-        Ix += d[1]**2 * e["area"] + e["I_x"]    # vertical offset -> bending about horizontal axis
+        Ix += d[1]**2 * e["area"] + e["I_x"]  # vertical offset -> bending about horizontal axis
         Iy += d[0]**2 * e["area"] + e["I_y"]
-    I_p = Ix + Iy                                 # I_p is polar moment of area
-    return I_p, Ix, Iy
+        Ixy += d[0] * d[1] * e["area"] + e.get("I_xy", 0)
+    I_p = Ix + Iy                             # I_p is polar moment of area
+    return I_p, Ix, Iy, Ixy
 
 def torsion_constant(y, pos_frontspar, pos_rearspar, thickness, rear_offset=0):
     c = chord(y)

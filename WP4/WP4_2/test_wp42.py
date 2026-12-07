@@ -12,7 +12,7 @@ import scipy as sp
 from scipy import interpolate, integrate
 import matplotlib.pyplot as plt
 
-from ODE_solver import solve_deflection_rk4
+from WP4.WP4_2.ODE_solver import solve_deflection_rk4
 
 # ---------------- paths (relative to the repo) ----------------
 repo = Path(__file__).resolve().parent.parent

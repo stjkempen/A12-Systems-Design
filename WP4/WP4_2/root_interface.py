@@ -9,8 +9,8 @@ before identifying centroid, the coordinate system is set to left bottem corner 
 """
 import numpy as np
 
-from parameters import c_root, b, taper
-from WP4_2.read_airfoil_thickness import get_airfoil_thickness
+from WP4.parameters import c_root, b, taper
+from WP4.WP4_2.read_airfoil_thickness import get_airfoil_thickness
 #--- parameters ---
 
 # --- planform geometry ---

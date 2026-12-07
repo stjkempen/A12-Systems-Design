@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from parameters import G, E, b
+from WP4.parameters import G, E, b
 
 
 def rk4_fixed(f_grid, s0, y_grid):

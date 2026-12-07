@@ -1,12 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from parameters import (shear_strength, tensile_strength_yield, fatique_factor, S_F)
-from WP4_2.root_interface import chord, moments_from_elements
-from WP4_2.read_airfoil_thickness import get_airfoil_thickness
+from WP4.parameters import (shear_strength, tensile_strength_yield, fatique_factor, S_F)
+from WP4.WP4_2.root_interface import chord, moments_from_elements
+from WP4.WP4_2.read_airfoil_thickness import get_airfoil_thickness
 
 try:
-    from parameters import rho_material      # [kg/m^3], add this to parameters.py
+    from WP4.parameters import rho_material      # [kg/m^3], add this to parameters.py
 except ImportError:
     rho_material = 2780.0                    # Al 2024 default
 

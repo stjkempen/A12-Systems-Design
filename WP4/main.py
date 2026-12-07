@@ -1,11 +1,11 @@
 """"python file with main calculations"""
 import numpy as np
-from WP4_1.loading_calc import plotLoads
-from WP4_2.root_interface import trap_elements, skin_stringers,moments_from_elements, torsion_constant , centroid_from_elements
-from WP4_2.ODE_solver import deflection, plot_deflection, verify
-from WP4_2.load_limit_check import stress_check, plot_stress
-from parameters import thickness as t
-from parameters import *
+from WP4.WP4_1.loading_calc import plotLoads
+from WP4.WP4_2.root_interface import trap_elements, skin_stringers,moments_from_elements, torsion_constant , centroid_from_elements
+from WP4.WP4_2.ODE_solver import deflection, plot_deflection, verify
+from WP4.WP4_2.load_limit_check import stress_check, plot_stress
+from WP4.parameters import thickness as t
+from WP4.parameters import *
 
 # from vn diagram, i think this is most critical load case and thus leading in design?
 #sea level

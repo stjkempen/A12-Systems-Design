@@ -153,10 +153,19 @@ PLOTS = {
 # ------------------------------------------------------------------
 def launch_menu():
     root = tk.Tk()
-    root.title("Select WP4, WP5 plots to display")
-    root.geometry("340x380")
+    root.title("Select plots")
+    root.geometry("340x400")
+    root.configure(bg="#ffffff")
 
-    ttk.Label(root, text="Choose the plots to display:", font=("TkDefaultFont", 11, "bold")).pack(pady=(12, 6))
+    style = ttk.Style()
+    style.theme_use("clam")
+    style.configure("TFrame", background="#ffffff")
+    style.configure("TLabel", background="#ffffff", foreground="#FF0000")
+    style.configure("TCheckbutton", background="#ffffff", foreground="black")
+    style.map("TCheckbutton", background=[("active", "#bbbbbc")])
+
+    ttk.Label(root, text="Choose the plots to display:",
+              font=("TkDefaultFont", 11, "bold")).pack(pady=(12, 6))
 
     frame = ttk.Frame(root)
     frame.pack(fill="both", expand=True, padx=15)
@@ -178,8 +187,9 @@ def launch_menu():
         for lbl in selected:
             try:
                 PLOTS[lbl]()
-            except Exception as e:
-                print(f"Could not create '{lbl}': {e}")
+            except Exception:
+                print(f"Could not create '{lbl}':")
+                traceback.print_exc()
         plt.show(block=False)
 
     def close_all_figs():
@@ -190,7 +200,18 @@ def launch_menu():
     ttk.Button(btns, text="Select all", command=lambda: set_all(True)).grid(row=0, column=0, padx=4)
     ttk.Button(btns, text="Clear", command=lambda: set_all(False)).grid(row=0, column=1, padx=4)
     ttk.Button(btns, text="Close figures", command=close_all_figs).grid(row=0, column=2, padx=4)
-    ttk.Button(root, text="Show selected", command=show_selected).pack(pady=(0, 12), ipadx=10)
+
+    # the funky button: must come AFTER show_selected is defined, and inside launch_menu
+    show_btn = tk.Button(
+        root, text="Show selected", command=show_selected,
+        bg="#ff1744", fg="white",
+        activebackground="#00e5ff", activeforeground="black",
+        font=("Segoe UI", 12, "bold"),
+        relief="raised", bd=4, cursor="hand2",
+    )
+    show_btn.pack(pady=(0, 12), ipadx=14, ipady=4)
+    show_btn.bind("<Enter>", lambda e: show_btn.config(bg="#9c1c13", fg="white"))
+    show_btn.bind("<Leave>", lambda e: show_btn.config(bg="#d9291c", fg="white"))
 
     root.mainloop()
 

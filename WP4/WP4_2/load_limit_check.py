@@ -37,7 +37,7 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     t = thickness * c / chord(0)
 
     # --- bending: stress at each extreme fibre, tension and compression separated ---
-    _, Ixx, _ = moments_from_elements(*elements)
+    _, Ixx, _ , _= moments_from_elements(*elements)
     total_area = sum(e["area"] for e in elements)
     cy = sum(e["area"] * e["centroid"][1] for e in elements) / total_area
 
@@ -70,6 +70,8 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
         "sigma_max": sigma_t.max(), "tau_max": tau.max(),
         "y_sigma_max": y[np.argmax(sigma_t)], "y_tau_max": y[np.argmax(tau)],
         "mass_semi": m_semi, "ks":ks,
+        "sigma_comp_max": sigma_c.max(),
+        "y_sigma_comp_max": y[np.argmax(sigma_c)],
     }
 
     print("max tensile stress (lower skin): %.1f MPa at y = %.2f m, allowable: %.1f MPa, OK: %s"
@@ -81,6 +83,11 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
           % (sigma_allow / res["sigma_max"] - 1, tau_allow / res["tau_max"] - 1))
     print("wing box mass: %.0f kg per semi-wing, %.0f kg both" % (m_semi, 2 * m_semi))
     print("max ks found:", float(np.max(ks)))
+    print(
+    "max compressive stress: %.1f MPa at y = %.2f m"
+    % (
+        res["sigma_comp_max"] / 1e6,
+        res["y_sigma_comp_max"]))
     return res
 
 
@@ -88,9 +95,16 @@ def plot_stress(res):
     plt.figure()
     plt.plot(res["y"], res["sigma"] / 1e6, label="tension (lower skin)")
     plt.plot(res["y"], res["sigma_comp"] / 1e6, label="compression (upper skin)", ls=":")
+    plt.scatter(
+    res["y_sigma_comp_max"],
+    res["sigma_comp_max"] / 1e6,
+    color="black",
+    zorder=5,
+    label="overall maximum compression")
     plt.axhline(res["sigma_allow"] / 1e6, color="r", ls="--", label="allowable (tension)")
     plt.xlabel("y [m]"); plt.ylabel("sigma [MPa]"); plt.title("Normal stress")
     plt.legend(); plt.grid(True)
+
 
     plt.figure()
     plt.plot(res["y"], res["tau"] / 1e6, label="total")

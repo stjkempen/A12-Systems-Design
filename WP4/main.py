@@ -60,17 +60,17 @@ print("I_xx: ", Ix)
 print("I_yy: ", Iy)
 print("I_xy: ", Ixy)
 
-#y_loads, shear, bending, torque = plotLoads( n=n, V=V_d ,x_centroid=x_centroid)
+y_loads, shear, bending, torque = plotLoads( n=n, V=V_d ,x_centroid=x_centroid)
 # - ODE solver -
 # the solver uses v'' = -M/(EI), i.e. upward lift must give a negative moment;
 # plotLoads returns bending positive for upward lift, so flip the sign here
-#results=deflection(y, bending,torque,Ix,J_t)
-#plot_deflection(results)
+results=deflection(y, bending,torque,Ix,J_t)
+plot_deflection(results)
 
 # - stress check -
-#stress = stress_check(y, bending, torque, shear, elements,
-                      #pos_frontspar, pos_rearspar, t)
-#plot_stress(stress)
+stress = stress_check(y, bending, torque, shear, elements,
+                      pos_frontspar, pos_rearspar, t)
+plot_stress(stress)
 
 # - plot I_xx and I_yy along half-span -
 fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(11, 4.5), sharex=True)

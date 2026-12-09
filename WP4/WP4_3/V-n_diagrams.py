@@ -1,7 +1,7 @@
 import math
 import matplotlib.pyplot as plt
 import numpy as np
-from WP4.parameters import *
+from parameters import *
 
 
 def rho(H):

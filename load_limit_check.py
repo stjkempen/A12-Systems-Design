@@ -2,8 +2,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from parameters import (shear_strength, tensile_strength_yield, fatique_factor, S_F, poisson, E)
-from WP4_2.root_interface import chord, moments_from_elements
-from WP4_2.read_airfoil_thickness import get_airfoil_thickness
+from root_interface import chord, moments_from_elements, centroid_from_elements
+from read_airfoil_thickness import get_airfoil_thickness
+from matplotlib.ticker import FuncFormatter, LogLocator
 
 try:
     from parameters import rho_material      # [kg/m^3], add this to parameters.py
@@ -36,17 +37,23 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     dx = (pos_rearspar - pos_frontspar) * c
     t = thickness * c / chord(0)
 
-    # --- bending: stress at each extreme fibre, tension and compression separated ---
-    _, Ixx, _, _ = moments_from_elements(*elements)
+        # --- bending: full unsymmetric formula, evaluated at the four box corners ---
+    _, Ixx, Iyy, Ixy = moments_from_elements(*elements)
+    x_c, z_c = centroid_from_elements(*elements)
     total_area = sum(e["area"] for e in elements)
-    cy = sum(e["area"] * e["centroid"][1] for e in elements) / total_area
+    D = Ixx * Iyy - Ixy**2
 
-    z_top = np.maximum(h_f, h_r + off) - cy
-    z_bot = cy - np.minimum(0.0, off)
-    sigma_bot = M * z_bot / Ixx          # + = tension for M > 0 (lift)
-    sigma_top = -M * z_top / Ixx         # - = compression for M > 0
-    sigma_t = np.maximum(np.maximum(sigma_bot, sigma_top), 0.0)    # peak tension
-    sigma_c = np.maximum(np.maximum(-sigma_bot, -sigma_top), 0.0)  # peak compression
+    x_f, x_r = pos_frontspar * c, pos_rearspar * c
+    # corners: front-bottom, rear-bottom, rear-top, front-top (absolute coordinates)
+    x_corners = np.array([x_f, x_r,        x_r,           x_f])
+    z_corners = np.array([0*c, off,        h_r + off,     h_f])
+
+    x_rel = x_corners - x_c           # shape (4, n_span), measured from centroid
+    z_rel = z_corners - z_c
+    sigma_corners = -M * (Iyy * z_rel - Ixy * x_rel) / D
+
+    sigma_t = np.maximum(sigma_corners.max(axis=0), 0.0)    # peak tension
+    sigma_c = np.maximum((-sigma_corners).max(axis=0), 0.0)  # peak compression
 
     # --- shear ---
     A_m = 0.5 * dx * (h_f + h_r)
@@ -82,6 +89,41 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     print("wing box mass: %.0f kg per semi-wing, %.0f kg both" % (m_semi, 2 * m_semi))
     print("max ks found:", float(np.max(ks)))
     return res
+
+def MOS(applied_load):
+    with np.errstate(divide="ignore"):       # stress is 0 at the tip -> avoid a warning
+        mos = tensile_strength_yield / applied_load
+    return mos
+
+def plot_MOS(res, y_cap=100.0):
+    mos = MOS(res["sigma"])
+    ok = np.isfinite(mos)
+
+    i = np.argmin(np.where(ok, mos, np.inf))
+    mos_min, y_min = mos[i], res["y"][i]
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.plot(res["y"][ok], mos[ok], linewidth=2, label=r"$\mathrm{MOS}=\sigma_{yield}/\sigma$")
+    ax.axhline(1.0, color="r", ls="--", label=r"$\mathrm{MOS}=1$")
+    ax.plot(y_min, mos_min, "ko", label=rf"minimum: {mos_min:.2f} at $y={y_min:.2f}$ m")
+
+    ax.set_yscale("log")
+    ax.set_ylim(min(0.5, 0.8 * mos_min), y_cap)          # cut off the tip, where MOS -> infinity
+    ax.set_xlim(res["y"][0], res["y"][-1])
+    ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0,)))
+    ax.yaxis.set_minor_locator(LogLocator(base=10, subs=(2, 5), numticks=20))
+    fmt = FuncFormatter(lambda v, _: f"{v:g}")
+    ax.yaxis.set_major_formatter(fmt)
+    ax.yaxis.set_minor_formatter(fmt)
+
+    ax.set_xlabel(r"Spanwise position $y$ [m]")
+    ax.set_ylabel(r"$\mathrm{MOS}$ [-]")
+    ax.set_title("Margin of safety (tension)")
+    ax.grid(True, which="both", linestyle="--", alpha=0.6)
+    ax.legend(loc="upper right")
+    fig.tight_layout()
+
+    print("minimum MOS: %.2f at y = %.2f m" % (mos_min, y_min))
 
 
 def plot_stress(res):

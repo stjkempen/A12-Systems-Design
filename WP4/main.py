@@ -5,13 +5,15 @@ matplotlib.use("TkAgg")  # needed so the Tk menu and the plots share one event l
 import matplotlib.pyplot as plt
 import tkinter as tk
 from tkinter import ttk
-
 from WP4_1.loading_calc import plotLoads
-from WP4_2.root_interface import trap_elements, skin_stringers, moments_from_elements, torsion_constant, centroid_from_elements
+from root_interface import trap_elements, skin_stringers, moments_from_elements, torsion_constant, centroid_from_elements
 from WP4_2.ODE_solver import deflection, plot_deflection, verify
-from WP4_2.load_limit_check import stress_check, plot_stress
 from parameters import thickness as t
 from parameters import *
+import pandas as pd
+from root_interface import chord
+from read_airfoil_thickness import get_airfoil_thickness
+from load_limit_check import stress_check, plot_stress, plot_MOS
 
 # from vn diagram, i think this is most critical load case and thus leading in design?
 # sea level
@@ -48,9 +50,24 @@ print("I_xy: ", Ixy)
 # ------------------------------------------------------------------
 _cache = {}
 
+
+def _call_plotLoads(keep_figures):
+    """Run plotLoads; optionally close the figures it creates and block any internal plt.show()."""
+    before = set(plt.get_fignums())
+    real_show = plt.show
+    plt.show = lambda *a, **k: None
+    try:
+        out = plotLoads(n=n, V=V_d, x_centroid=x_centroid)
+    finally:
+        plt.show = real_show
+    if not keep_figures:
+        for num in set(plt.get_fignums()) - before:
+            plt.close(num)
+    return out
+
 def get_loads():
     if "loads" not in _cache:
-        _cache["loads"] = plotLoads(n=n, V=V_d, x_centroid=x_centroid)
+        _cache["loads"] = _call_plotLoads(keep_figures=False)   # numbers only, no windows
     return _cache["loads"]
 
 def get_deflection():
@@ -80,6 +97,10 @@ def _single_plot(data, color, title, ylabel):
     ax.grid(True, linestyle="--", alpha=0.6)
     fig.tight_layout()
 
+def plot_MOS_graph():
+    plot_MOS(get_stress())
+
+
 def plot_Ixx():
     _single_plot(Ix, "tab:blue", r"Area Moment of Inertia $I_{xx}$ along Span", r"$I_{xx}$ [$\mathrm{m}^4$]")
 
@@ -101,7 +122,7 @@ def plot_all_inertias():
     fig.tight_layout()
 
 def plot_loads_diagrams():
-    get_loads()  # plotLoads draws its own figures
+    _call_plotLoads(keep_figures=True)     # plotLoads draws its own figures
 
 def plot_deflection_graphs():
     plot_deflection(get_deflection())
@@ -118,9 +139,12 @@ PLOTS = {
     "I_yy along span":                 plot_Iyy,
     "I_xy along span":                 plot_Ixy,
     "I_xx, I_yy, I_xy (combined)":     plot_all_inertias,
-    "Loads (shear, bending, torque)":  plot_loads_diagrams,
+    "Wing Loads (shear, bending, torque)":  plot_loads_diagrams,
     "Deflection / twist":              plot_deflection_graphs,
     "Stress check":                    plot_stress_graphs,
+    "Stress check":                    plot_stress_graphs,
+    "Margin of safety (Tensile) (MOS_T)":          plot_MOS_graph,
+    
 }
 
 
@@ -129,7 +153,7 @@ PLOTS = {
 # ------------------------------------------------------------------
 def launch_menu():
     root = tk.Tk()
-    root.title("Select plots")
+    root.title("Select WP4, WP5 plots to display")
     root.geometry("340x380")
 
     ttk.Label(root, text="Choose the plots to display:", font=("TkDefaultFont", 11, "bold")).pack(pady=(12, 6))

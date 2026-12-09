@@ -102,26 +102,55 @@ def MOS(applied_load):
         mos = tensile_strength_yield / applied_load
     return mos
 
-def plot_MOS(res, y_cap=100.0):
+def plot_MOS(res, x_range=None, y_cap=None):
+    """
+    x_range : (y_min, y_max) in m, or None for the full span
+    y_cap   : optional upper limit for the y-axis (None = fit to the visible data)
+    """
+    y_all = res["y"]
     mos = MOS(res["sigma"])
-    ok = np.isfinite(mos)
 
-    i = np.argmin(np.where(ok, mos, np.inf))
-    mos_min, y_min = mos[i], res["y"][i]
+    x_lo, x_hi = x_range if x_range is not None else (y_all[0], y_all[-1])
+
+    # only the stations that are visible AND finite (sigma = 0 gives inf)
+    vis = np.isfinite(mos) & (y_all >= x_lo) & (y_all <= x_hi)
+    if not vis.any():
+        print("plot_MOS: no finite MOS values in x-range", x_range)
+        return
+    y_v, mos_v = y_all[vis], mos[vis]
+
+    # min / max of the visible part only
+    i = np.argmin(mos_v)
+    mos_min, y_min = mos_v[i], y_v[i]
+    mos_max = mos_v.max()
+
+    top = mos_max if y_cap is None else min(mos_max, y_cap)
+    y_bottom = min(0.8 * mos_min, 0.8)       # always leaves room for the MOS = 1 line
+    y_top = max(1.3 * top, 1.5)
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.plot(res["y"][ok], mos[ok], linewidth=2, label=r"$\mathrm{MOS}=\sigma_{yield}/\sigma$")
+    ax.plot(y_v, mos_v, linewidth=2, label=r"$\mathrm{MOS}=\sigma_{yield}/\sigma$")
     ax.axhline(1.0, color="r", ls="--", label=r"$\mathrm{MOS}=1$")
-    ax.plot(y_min, mos_min, "ko", label=rf"minimum: {mos_min:.2f} at $y={y_min:.2f}$ m")
+    ax.plot(y_min, mos_min, "ko",
+            label=rf"minimum: {mos_min:.2f} at $y={y_min:.2f}$ m")
 
+    ax.set_xlim(x_lo, x_hi)
     ax.set_yscale("log")
-    ax.set_ylim(min(0.5, 0.8 * mos_min), y_cap)          # cut off the tip, where MOS -> infinity
-    ax.set_xlim(res["y"][0], res["y"][-1])
+    ax.set_ylim(y_bottom, y_top)
+
+    # tick labels adapt to how many decades are visible
+    decades = np.log10(y_top / y_bottom)
+    if decades < 1.5:
+        minor_subs = tuple(range(2, 10))
+    elif decades < 3:
+        minor_subs = (2, 5)
+    else:
+        minor_subs = ()
     ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0,)))
-    ax.yaxis.set_minor_locator(LogLocator(base=10, subs=(2, 5), numticks=20))
+    ax.yaxis.set_minor_locator(LogLocator(base=10, subs=minor_subs, numticks=20))
     fmt = FuncFormatter(lambda v, _: f"{v:g}")
     ax.yaxis.set_major_formatter(fmt)
-    ax.yaxis.set_minor_formatter(fmt)
+    ax.yaxis.set_minor_formatter(fmt if minor_subs else NullFormatter())
 
     ax.set_xlabel(r"Spanwise position $y$ [m]")
     ax.set_ylabel(r"$\mathrm{MOS}$ [-]")
@@ -130,7 +159,8 @@ def plot_MOS(res, y_cap=100.0):
     ax.legend(loc="upper right")
     fig.tight_layout()
 
-    print("minimum MOS: %.2f at y = %.2f m" % (mos_min, y_min))
+    print("minimum MOS: %.2f at y = %.2f m (range y = %.2f to %.2f m)"
+          % (mos_min, y_min, x_lo, x_hi))
 
 
 def plot_stress(res):

@@ -33,7 +33,8 @@ def trap_elements(y, pos_frontspar, pos_rearspar, thickness, rear_offset=0):
     def inclined_plate(l, theta):               # skins
         s, co = np.sin(theta), np.cos(theta)
         return (t*l*(l**2*s**2 + t**2*co**2)/12,
-                t*l*(l**2*co**2 + t**2*s**2)/12)
+                t*l*(l**2*co**2 + t**2*s**2)/12,
+                s*co*t*l*(l**2 - t**2)/12)
 
     l_top = np.sqrt(dx**2 + (h_r + off - h_f)**2)
     l_bot = np.sqrt(dx**2 + off**2)
@@ -41,7 +42,8 @@ def trap_elements(y, pos_frontspar, pos_rearspar, thickness, rear_offset=0):
     th_bot = np.arctan2(off, dx)
 
     def element(area, centroid, own):
-        return {"area": area, "centroid": centroid, "I_x": own[0], "I_y": own[1]}
+        return {"area": area, "centroid": centroid, "I_x": own[0], "I_y": own[1],
+            "I_xy": own[2] if len(own) > 2 else 0}
 
     return [
         element(h_f*t, np.stack([x_f, 0.5*h_f]), vertical_plate(h_f)),
@@ -87,7 +89,6 @@ def skin_stringers(y, pos_frontspar, pos_rearspar, n_top,n_bottom, A_str_root, r
         x = x_f + ti*(x_r - x_f)
         y_bot = ti*off
         elements.append({"I_x" : 0,"I_y": 0,"area": a.copy(), "centroid": np.stack([x, y_bot])})
-    
     return elements
 
 def moments_from_elements(*elements):

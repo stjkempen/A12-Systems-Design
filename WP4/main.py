@@ -95,10 +95,11 @@ def _single_plot(data, color, title, ylabel):
     ax.set_xlabel(r"Spanwise position $y$ [m]")
     ax.set_ylabel(ylabel)
     ax.grid(True, linestyle="--", alpha=0.6)
+    ax.set_xlim(0, 14) 
     fig.tight_layout()
 
 def plot_MOS_graph():
-    plot_MOS(get_stress())
+    plot_MOS(get_stress(), x_range=(0, 10.5))
 
 
 def plot_Ixx():
@@ -189,7 +190,6 @@ def launch_menu():
                 PLOTS[lbl]()
             except Exception:
                 print(f"Could not create '{lbl}':")
-                traceback.print_exc()
         plt.show(block=False)
 
     def close_all_figs():

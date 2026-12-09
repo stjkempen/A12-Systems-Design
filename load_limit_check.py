@@ -69,6 +69,9 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
 
     # --- box mass estimate (semi-wing, box only: no ribs, LE/TE, fasteners) ---
     m_semi = rho_material * _trapz(total_area, y)
+    max_compression = sigma_c
+    b=c*0.45/12
+    req_skin_coeff = max_compression * 12*(1-poisson**2)/(np.pi**2*E*(b/t*c/c[0])**2)
 
     res = {
         "y": y, "sigma": sigma_t, "sigma_comp": sigma_c, "tau": tau,
@@ -79,8 +82,10 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
         "mass_semi": m_semi, "ks":ks,
         "sigma_comp_max": sigma_c.max(),
         "y_sigma_comp_max": y[np.argmax(sigma_c)],
+        "req_skin_coeff": req_skin_coeff,
     }
-
+    
+    print(np.max(req_skin_coeff))
     print("max tensile stress (lower skin): %.1f MPa at y = %.2f m, allowable: %.1f MPa, OK: %s"
           % (res["sigma_max"] / 1e6, res["y_sigma_max"], sigma_allow / 1e6, res["sigma_max"] <= sigma_allow))
     print("max compressive stress (upper skin): %.1f MPa (no buckling check)" % (sigma_c.max() / 1e6))
@@ -192,4 +197,17 @@ def plot_stress(res):
     plt.xlabel("y [m]")
     plt.ylabel("ks [...]")
     plt.legend()
+    plt.figure()
+
+    plt.plot(res["y"], res["req_skin_coeff"], label="Required skin buckling coefficient")
+    i_max = np.argmax(res["req_skin_coeff"])
+    plt.scatter(res["y"][i_max], res["req_skin_coeff"][i_max], color="black", zorder=5, label="Maximum required coefficient")
+    plt.xlabel("Spanwise position y [m]")
+    plt.ylabel("Required skin coefficient kc [-]")
+    plt.title("Spanwise required skin buckling coefficient")
+    plt.grid(True)
+    plt.legend()
+    plt.tight_layout()
     plt.show()
+
+

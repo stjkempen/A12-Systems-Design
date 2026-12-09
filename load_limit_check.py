@@ -134,7 +134,7 @@ def plot_MOS(res, x_range=None, y_cap=None):
     y_top = max(1.3 * top, 1.5)
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.plot(y_v, mos_v, linewidth=2, label=r"$\mathrm{MOS}=\sigma_{yield}/\sigma$")
+    ax.plot(y_v, mos_v, linewidth=2, label=r"$\mathrm{MOS}=\sigma_{yield}/\sigma_{max,i}$")
     ax.axhline(1.0, color="r", ls="--", label=r"$\mathrm{MOS}=1$")
     ax.plot(y_min, mos_min, "ko",
             label=rf"minimum: {mos_min:.2f} at $y={y_min:.2f}$ m")

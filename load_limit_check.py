@@ -5,7 +5,7 @@ from parameters import (shear_strength, tensile_strength_yield, fatique_factor, 
 from root_interface import chord, moments_from_elements, centroid_from_elements
 from read_airfoil_thickness import get_airfoil_thickness
 from matplotlib.ticker import FuncFormatter, LogLocator
-
+import parameters
 try:
     from parameters import rho_material      # [kg/m^3], add this to parameters.py
 except ImportError:
@@ -72,6 +72,16 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
     max_compression = sigma_c
     b=c*0.45/12
     req_skin_coeff = max_compression * 12*(1-poisson**2)/(np.pi**2*E*(b/t*c/c[0])**2)
+    # column buckling
+    Areastringer=700*10**-6 * (1+(parameters.taper**2-1)*2*y/parameters.b) #square meters
+    #I assumed the L stringer length to be 15 times the thickness, check this though. Also, I neglected the contribution of the horizontal plate by the thin walled assumption
+    
+    l = np.sqrt(Areastringer*7.5) 
+    tstringer = l/15
+    Istringer = tstringer*l**3/3
+
+    Lneeded = np.pi**2*E*Istringer / (max_compression*Areastringer)
+    Lneeded = Lneeded**0.5
 
     res = {
         "y": y, "sigma": sigma_t, "sigma_comp": sigma_c, "tau": tau,
@@ -83,6 +93,7 @@ def stress_check(y, M, T, V, elements, pos_frontspar, pos_rearspar, thickness,
         "sigma_comp_max": sigma_c.max(),
         "y_sigma_comp_max": y[np.argmax(sigma_c)],
         "req_skin_coeff": req_skin_coeff,
+        "Lneeded": Lneeded,
     }
     
     print(np.max(req_skin_coeff))
@@ -208,6 +219,17 @@ def plot_stress(res):
     plt.grid(True)
     plt.legend()
     plt.tight_layout()
+
+    plt.figure()
+    plt.plot(res["y"], res["Lneeded"], label="Critical stringer length")
+    plt.xlabel("Spanwise position y [m]")
+    plt.ylabel("Critical stringer length L [m]")
+    plt.title("Maximum unsupported stringer length against column buckling")
+    plt.ylim(0, 10)
+    plt.grid(True)
+    plt.legend()
+    plt.tight_layout()
+
     plt.show()
 
 

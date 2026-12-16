@@ -110,7 +110,6 @@ def torsion_constant(y, pos_frontspar, pos_rearspar, thickness, rear_offset=0):
     h_r = get_airfoil_thickness(pos_rearspar)*c
     off = rear_offset*c
     dx = x_r - x_f
-
     l_top = np.sqrt(dx**2 + (h_r + off - h_f)**2)
     l_bot = np.sqrt(dx**2 + off**2)
 

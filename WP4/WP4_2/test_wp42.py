@@ -1,16 +1,15 @@
 # test_wp42.py
-#CLAUDE code that tests the ODE solver using the right parameters and data.
-#ODE solver is easily adaptable to different data types, so this is a good 
+# CLAUDE code that tests the ODE solver using the right parameters and data.
+# ODE solver is easily adaptable to different data types, so this is a good
 # test to see if the solver works with real data.
 
-#19 points - already interpolated from WP4_1, so no need to interpolate here.
+# 19 points - already interpolated from WP4_1, so no need to interpolate here.
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import scipy as sp
-from scipy import interpolate, integrate
-import matplotlib.pyplot as plt
 
 from WP4.WP4_2.ODE_solver import solve_deflection_rk4
 
@@ -192,10 +191,14 @@ if __name__ == "__main__":
         print("points = %3d   v_tip = %.6f m   phi_tip = %.6f deg" % (n, r["v_tip"], np.degrees(r["phi_tip"])))
 
     fig, ax = plt.subplots(2, 2, figsize=(11, 7))
-    ax[0, 0].plot(y, loads["moment"] / 1e3); ax[0, 0].set_ylabel("M [kN m]")
-    ax[0, 1].plot(y, loads["torque"] / 1e3); ax[0, 1].set_ylabel("T [kN m]")
-    ax[1, 0].plot(res["y"], res["v"]); ax[1, 0].set_ylabel("v [m]")
-    ax[1, 1].plot(res["y"], np.degrees(res["phi"])); ax[1, 1].set_ylabel("phi [deg]")
+    ax[0, 0].plot(y, loads["moment"] / 1e3)
+    ax[0, 0].set_ylabel("M [kN m]")
+    ax[0, 1].plot(y, loads["torque"] / 1e3)
+    ax[0, 1].set_ylabel("T [kN m]")
+    ax[1, 0].plot(res["y"], res["v"])
+    ax[1, 0].set_ylabel("v [m]")
+    ax[1, 1].plot(res["y"], np.degrees(res["phi"]))
+    ax[1, 1].set_ylabel("phi [deg]")
     for a in ax.flat:
         a.set_xlabel("y [m]")
         a.grid(True)

@@ -1,19 +1,24 @@
 """python file with main calculations"""
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use("TkAgg")  # needed so the Tk menu and the plots share one event loop
-import matplotlib.pyplot as plt
 import tkinter as tk
 from tkinter import ttk
+
+import matplotlib.pyplot as plt
+
+from load_limit_check import plot_MOS, plot_stress, stress_check
+from parameters import b, n_of_spanwise_pos
+from root_interface import (
+    centroid_from_elements,
+    moments_from_elements,
+    skin_stringers,
+    torsion_constant,
+    trap_elements,
+)
 from WP4_1.loading_calc import plotLoads
-from root_interface import trap_elements, skin_stringers, moments_from_elements, torsion_constant, centroid_from_elements
-from WP4_2.ODE_solver import deflection, plot_deflection, verify
-from parameters import thickness as t
-from parameters import *
-import pandas as pd
-from root_interface import chord
-from read_airfoil_thickness import get_airfoil_thickness
-from load_limit_check import stress_check, plot_stress, plot_MOS
+from WP4_2.ODE_solver import deflection, plot_deflection
 
 # from vn diagram, i think this is most critical load case and thus leading in design?
 # sea level
@@ -65,10 +70,12 @@ def _call_plotLoads(keep_figures):
             plt.close(num)
     return out
 
+
 def get_loads():
     if "loads" not in _cache:
         _cache["loads"] = _call_plotLoads(keep_figures=False)   # numbers only, no windows
     return _cache["loads"]
+
 
 def get_deflection():
     if "defl" not in _cache:
@@ -76,6 +83,7 @@ def get_deflection():
         # note: solver uses v'' = -M/(EI); flip the sign of `bending` here if needed
         _cache["defl"] = deflection(y, bending, torque, Ix, J_t)
     return _cache["defl"]
+
 
 def get_stress():
     if "stress" not in _cache:
@@ -95,8 +103,9 @@ def _single_plot(data, color, title, ylabel):
     ax.set_xlabel(r"Spanwise position $y$ [m]")
     ax.set_ylabel(ylabel)
     ax.grid(True, linestyle="--", alpha=0.6)
-    ax.set_xlim(0, 14) 
+    ax.set_xlim(0, 14)
     fig.tight_layout()
+
 
 def plot_MOS_graph():
     plot_MOS(get_stress(), x_range=(0, 10.5))
@@ -105,11 +114,14 @@ def plot_MOS_graph():
 def plot_Ixx():
     _single_plot(Ix, "tab:blue", r"Area Moment of Inertia $I_{xx}$ along Span", r"$I_{xx}$ [$\mathrm{m}^4$]")
 
+
 def plot_Iyy():
     _single_plot(Iy, "tab:orange", r"Area Moment of Inertia $I_{yy}$ along Span", r"$I_{yy}$ [$\mathrm{m}^4$]")
 
+
 def plot_Ixy():
     _single_plot(Ixy, "tab:green", r"Area Moment of Inertia $I_{xy}$ along Span", r"$I_{xy}$ [$\mathrm{m}^4$]")
+
 
 def plot_all_inertias():
     fig, axes = plt.subplots(1, 3, figsize=(11, 4.5), sharex=True)
@@ -122,11 +134,14 @@ def plot_all_inertias():
         ax.grid(True, linestyle="--", alpha=0.6)
     fig.tight_layout()
 
+
 def plot_loads_diagrams():
     _call_plotLoads(keep_figures=True)     # plotLoads draws its own figures
 
+
 def plot_deflection_graphs():
     plot_deflection(get_deflection())
+
 
 def plot_stress_graphs():
     plot_stress(get_stress())
@@ -143,9 +158,8 @@ PLOTS = {
     "Wing Loads (shear, bending, torque)":  plot_loads_diagrams,
     "Deflection / twist":              plot_deflection_graphs,
     "Stress check":                    plot_stress_graphs,
-    "Stress check":                    plot_stress_graphs,
     "Margin of safety (Tensile) (MOS_T)":          plot_MOS_graph,
-    
+
 }
 
 

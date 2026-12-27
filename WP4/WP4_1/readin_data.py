@@ -1,7 +1,8 @@
-import numpy as np
 from pathlib import Path
-import scipy as sp
+
 import matplotlib.pyplot as plt
+import numpy as np
+import scipy as sp
 
 script_folder = Path(__file__).resolve().parent
 
@@ -11,7 +12,7 @@ def readfile(filename):
     Returns cubic interpolants Cl(y), Cd(y), Cm(y) for the half-wing (y >= 0)
     and the total wing lift coefficient CL from the file header."""
     file_path = script_folder / filename
-    #list for the relevant data
+    # list for the relevant data
     ylst = []
     Cllst = []
     Cdlst = []
@@ -21,10 +22,10 @@ def readfile(filename):
     with file_path.open("r", encoding="utf-8") as file:
         read = False
         for line in file:
-            #skipping empty lines:
+            # skipping empty lines:
             if not line.strip():
                 continue
-            #total wing lift coefficient from the header
+            # total wing lift coefficient from the header
             if not read and line.split()[0] == "CL":
                 CL = float(line.split("=")[1])
                 continue
@@ -32,21 +33,21 @@ def readfile(filename):
             if "y-span" in line:
                 read = True
                 continue
-            if read == False:
+            if not read:
                 continue
-            #break loop after useful data is extracted
+            # break loop after useful data is extracted
             if "Main Wing Cp Coefficients" in line:
                 break
             # putting all the data into lists
             lst = line.split()
-            if float(lst[0]) < 0: #only consider half-wing with positive spanwise position
+            if float(lst[0]) < 0:  # only consider half-wing with positive spanwise position
                 continue
             ylst.append(float(lst[0]))
             Cllst.append(float(lst[3]))
             Cdlst.append(float(lst[5]))
             Cmlst.append(float(lst[7]))
 
-    #interpolating the data
+    # interpolating the data
     Clf = sp.interpolate.interp1d(ylst, Cllst, kind='cubic', fill_value="extrapolate")
     Cdf = sp.interpolate.interp1d(ylst, Cdlst, kind='cubic', fill_value="extrapolate")
     Cmf = sp.interpolate.interp1d(ylst, Cmlst, kind='cubic', fill_value="extrapolate")
@@ -56,8 +57,8 @@ def readfile(filename):
 def readxflr():
     """Returns Clf, Clf10, Cdf, Cdf10, Cmf, Cmf10, CL0, CL10
     (distributions at 0 and 10 deg angle of attack + total wing CLs)."""
-    Clf, Cdf, Cmf, CL0 = readfile("alpha0.txt")          #Data for 0 deg angle of attack
-    Clf10, Cdf10, Cmf10, CL10 = readfile("alpha10.txt")  #Data for 10 deg angle of attack
+    Clf, Cdf, Cmf, CL0 = readfile("alpha0.txt")          # Data for 0 deg angle of attack
+    Clf10, Cdf10, Cmf10, CL10 = readfile("alpha10.txt")  # Data for 10 deg angle of attack
     return Clf, Clf10, Cdf, Cdf10, Cmf, Cmf10, CL0, CL10
 
 

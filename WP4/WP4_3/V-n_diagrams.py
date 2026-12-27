@@ -1,7 +1,19 @@
 import math
+
 import matplotlib.pyplot as plt
 import numpy as np
-from parameters import *
+
+from parameters import (
+    CL_CLEAN,
+    CL_MAX_L,
+    M_C,
+    MASS_1,
+    MPW,
+    MTOW,
+    altitudes,
+    gravity,
+    wing_surface,
+)
 
 
 def rho(H):

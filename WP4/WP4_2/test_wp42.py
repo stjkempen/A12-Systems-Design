@@ -1,9 +1,9 @@
 # test_wp42.py
-#CLAUDE code that tests the ODE solver using the right parameters and data.
-#ODE solver is easily adaptable to different data types, so this is a good 
+# CLAUDE code that tests the ODE solver using the right parameters and data.
+# ODE solver is easily adaptable to different data types, so this is a good
 # test to see if the solver works with real data.
 
-#19 points - already interpolated from WP4_1, so no need to interpolate here.
+# 19 points - already interpolated from WP4_1, so no need to interpolate here.
 
 from pathlib import Path
 

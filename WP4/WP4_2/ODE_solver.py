@@ -9,16 +9,16 @@ def rk4_fixed(f_grid, s0, y_grid):
 
     if n % 2 != 0:
         raise ValueError("number of grid intervals must be even (odd number of points)")
-    #avoids interpolation - exact values for all the points
+    # avoids interpolation - exact values for all the points
 
-    h = y_grid[2] - y_grid[0] #step size
+    h = y_grid[2] - y_grid[0]  # step size
     s = np.array(s0, dtype=float)
 
     y_out = [y_grid[0]]
     s_out = [s.copy()]
 
-    for k in range (0, n, 2):
-        k1 = f_grid(k,s)
+    for k in range(0, n, 2):
+        k1 = f_grid(k, s)
         k2 = f_grid(k + 1, s + h / 2 * k1)
         k3 = f_grid(k + 1, s + h / 2 * k2)
         k4 = f_grid(k + 2, s + h * k3)
@@ -39,8 +39,8 @@ def solve_deflection_rk4(y_grid, m_grid, t_grid, ixx_grid, j_grid):
     #   j_grid    torsional constant [m^4]
     #   e, g      young's and shear modulus [Pa]
     # returns dict with arrays on the step points + tip values
-    e=E
-    g=G
+    e = E
+    g = G
 
     y_grid = np.asarray(y_grid, dtype=float)
     dy = np.diff(y_grid)
@@ -65,6 +65,7 @@ def solve_deflection_rk4(y_grid, m_grid, t_grid, ixx_grid, j_grid):
         "v_tip": s_out[-1, 0],
         "phi_tip": s_out[-1, 2],
     }
+
 
 def verify():
     # 1) uniform load + constant torque, constant ixx and j (hand calculation)
@@ -92,7 +93,8 @@ def verify():
                  abs(result["v_tip"] - v_exact) / v_exact,
                  abs(result["phi_tip"] - phi_exact) / phi_exact))
 
-def deflection(y,M, T,Ix,J):
+
+def deflection(y, M, T, Ix, J):
     res = solve_deflection_rk4(y_grid=y, m_grid=M, t_grid=T, ixx_grid=Ix, j_grid=J)
 
     v_limit =  0.15*b
@@ -104,6 +106,7 @@ def deflection(y,M, T,Ix,J):
     print("tip twist:", round(np.degrees(res["phi_tip"]), 2), "deg, limit:", phi_limit, "deg, OK:", phi_ok)
 
     return res
+
 
 def plot_deflection(res):
     plt.figure()
@@ -124,10 +127,5 @@ def plot_deflection(res):
     plt.show()
 
 
-
 if __name__ == "__main__":
     verify()
-
-
-
-

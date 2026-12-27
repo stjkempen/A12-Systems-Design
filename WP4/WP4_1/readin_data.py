@@ -33,7 +33,7 @@ def readfile(filename):
             if "y-span" in line:
                 read = True
                 continue
-            if read == False:
+            if not read:
                 continue
             # break loop after useful data is extracted
             if "Main Wing Cp Coefficients" in line:

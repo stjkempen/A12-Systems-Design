@@ -158,7 +158,6 @@ PLOTS = {
     "Wing Loads (shear, bending, torque)":  plot_loads_diagrams,
     "Deflection / twist":              plot_deflection_graphs,
     "Stress check":                    plot_stress_graphs,
-    "Stress check":                    plot_stress_graphs,
     "Margin of safety (Tensile) (MOS_T)":          plot_MOS_graph,
 
 }

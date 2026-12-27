@@ -1,19 +1,24 @@
 """python file with main calculations"""
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use("TkAgg")  # needed so the Tk menu and the plots share one event loop
-import matplotlib.pyplot as plt
 import tkinter as tk
 from tkinter import ttk
+
+import matplotlib.pyplot as plt
+
+from load_limit_check import plot_MOS, plot_stress, stress_check
+from parameters import b, n_of_spanwise_pos
+from root_interface import (
+    centroid_from_elements,
+    moments_from_elements,
+    skin_stringers,
+    torsion_constant,
+    trap_elements,
+)
 from WP4_1.loading_calc import plotLoads
-from root_interface import trap_elements, skin_stringers, moments_from_elements, torsion_constant, centroid_from_elements
-from WP4_2.ODE_solver import deflection, plot_deflection, verify
-from parameters import thickness as t
-from parameters import *
-import pandas as pd
-from root_interface import chord
-from read_airfoil_thickness import get_airfoil_thickness
-from load_limit_check import stress_check, plot_stress, plot_MOS
+from WP4_2.ODE_solver import deflection, plot_deflection
 
 # from vn diagram, i think this is most critical load case and thus leading in design?
 # sea level

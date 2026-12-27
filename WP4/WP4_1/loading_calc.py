@@ -1,15 +1,17 @@
-import scipy as sp
-import numpy as np
-from math import cos, sin, radians
-import matplotlib.pyplot as plt
-from WP4_1.readin_data import readxflr
-from pathlib import Path
 import sys
+from math import cos, radians, sin
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import scipy as sp
+
+from WP4_1.readin_data import readxflr
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 import parameters as parameters
-from parameters import RHO, V_INF, c_root, c_tip, b, gravity, n_of_spanwise_pos
+from parameters import RHO, V_INF, b, c_root, c_tip, gravity, n_of_spanwise_pos
 
 w_engine = parameters.W_engine
 y = np.linspace(0, parameters.b / 2 , n_of_spanwise_pos)

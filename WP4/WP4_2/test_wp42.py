@@ -7,10 +7,9 @@
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import scipy as sp
-from scipy import interpolate, integrate
-import matplotlib.pyplot as plt
 
 from WP4.WP4_2.ODE_solver import solve_deflection_rk4
 

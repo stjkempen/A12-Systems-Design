@@ -1,7 +1,8 @@
-import numpy as np
 from pathlib import Path
-import scipy as sp
+
 import matplotlib.pyplot as plt
+import numpy as np
+import scipy as sp
 
 script_folder = Path(__file__).resolve().parent
 
